@@ -15,7 +15,8 @@ every algorithm below.
 ## 1. Same story: clustering
 
 Where: `feed`, `feed/docs/clustering.md`. Inputs: headline and summary
-text, publish time, language. An item joins the active cluster whose
+text, publish time (a bare date or no date counts as §3 says),
+language. An item joins the active cluster whose
 centroid is nearest in embedding space, if the cosine similarity is at
 or above `join_threshold` (0.72, tuned on the golden pair sets) and
 the cluster was active within the window. Two clusters merge when
@@ -42,6 +43,19 @@ with the earliest claimed publish time; `joined_at` is when First Report
 saw it, shown beside it because feeds lie about times. A feed the
 steward flags `timestamps_unreliable` (§5) keeps its claimed time on
 the page and the flag beside it; First Report does not correct it.
+
+A claim with no time of day is not a moment. Some feeds give a bare
+date (`2026-12-01`), which reads as midnight UTC, and some give no
+date at all. A member with no date is ordered by when First Report
+picked it up. A member with a bare date is ordered by when First
+Report picked it up, or by the last moment its date can mean in any
+time zone (36 hours after midnight UTC) if that is earlier: a bare
+date proves the report came before the next day's, never before
+another report the same day. The claimed date is kept and shown as
+the feed gave it. Any claimed time of exactly 00:00:00 UTC counts as
+a bare date, so the rare report really published at midnight UTC is
+ordered by its pick-up time, at most one poll later. The same order
+decides the first outlet and the spread of a syndication group (§2).
 
 ## 4. Front page order: reach
 
@@ -119,3 +133,15 @@ publishes them.
 A change to any rule above is a change to this file in the same
 commit, with the old rule kept under a dated heading at the end, so a
 reader of an old JSON twin can find the rule that produced it.
+
+## Earlier rules
+
+### §3 Who was first, until 3 December 2026
+
+The origin outlet is the member with the earliest claimed publish
+time; `joined_at` is when First Report saw it, shown beside it because
+feeds lie about times. A feed the steward flags `timestamps_unreliable`
+(§5) keeps its claimed time on the page and the flag beside it; First
+Report does not correct it. A bare date counted as midnight UTC, and
+a missing date as time zero, so either one came before every timed
+report from the same day, however late First Report picked it up.

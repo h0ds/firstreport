@@ -139,12 +139,18 @@ impl ActiveCluster {
         self.outlet_counts.get(outlet_id).copied().unwrap_or(0)
     }
 
-    /// Earliest `published_at`, tie-break earliest `fetched_at`, then rank.
+    /// Earliest `order_time`, tie-break earliest `fetched_at`, then rank.
     pub fn origin(&self) -> &Member {
         self.members
             .iter()
             .enumerate()
-            .min_by_key(|(i, m)| (m.published_at, m.fetched_at, *i))
+            .min_by_key(|(i, m)| {
+                (
+                    crate::types::order_time(m.published_at, m.fetched_at),
+                    m.fetched_at,
+                    *i,
+                )
+            })
             .map(|(_, m)| m)
             .expect("cluster has at least one member")
     }
@@ -199,6 +205,16 @@ mod tests {
         assert!((n - 1.0).abs() < 1e-6);
         assert!(c.centroid[0] > c.centroid[1]);
         assert_eq!(c.primary_title(), "t1");
+    }
+
+    #[test]
+    fn a_bare_date_does_not_beat_a_timed_report() {
+        let day = 20_788 * 86_400;
+        let mut c = ActiveCluster::new(m(1, "timed", day + 83_190), vec![1.0], day + 83_300);
+        let mut bare = m(2, "bare", day);
+        bare.fetched_at = day + 85_080;
+        c.add(bare, vec![1.0], day + 85_100);
+        assert_eq!(c.origin().item_id, 1);
     }
 
     #[test]

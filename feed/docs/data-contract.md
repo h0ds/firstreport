@@ -101,7 +101,7 @@ API only) point at the ledger's record and page for the id, built from
 |---|---|
 | `id` | the seed item's id. Survives merges: the larger cluster's id is kept. |
 | `primary_title` | title of the member nearest the centroid. |
-| `origin_item_id`, `origin_outlet_id` | earliest `published_at`, tie-break earliest `fetched_at`. Can change when a late-fetched item claims an earlier date (`origin_changed` event). |
+| `origin_item_id`, `origin_outlet_id` | earliest `published_at`, tie-break earliest `fetched_at`. A `published_at` of 0 orders by `fetched_at`; one of exactly midnight UTC (a feed's bare date) orders by the earlier of `fetched_at` and `published_at` + 36 h − 1 s (`docs/algorithms.md` §3). Can change when a late-fetched item claims an earlier date (`origin_changed` event). |
 | `timeline` | every member in join order. Both timestamps are present so consumers can choose what to trust. |
 | `syndication` | groups of members within `syndication.hamming_threshold` bits of simhash: the same copy, not the same story. Groups of one are omitted. |
 | `velocity` | computed at read time from the timeline against the current clock. Never stored. |

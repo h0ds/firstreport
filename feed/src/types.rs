@@ -65,6 +65,29 @@ pub struct Item {
     pub snapshot_id: u64,
 }
 
+impl Item {
+    pub fn order_time(&self) -> i64 {
+        order_time(self.published_at, self.fetched_at)
+    }
+}
+
+/// The last moment a bare date can mean: its day ends 36 hours after
+/// midnight UTC in the westernmost time zone (UTC−12).
+const BARE_DATE_LATEST_SECS: i64 = 36 * 3600 - 1;
+
+/// When a member counts as published for ordering (docs/algorithms.md §3).
+/// A claimed time of day is taken as given. A bare date parses to midnight
+/// UTC, so midnight counts as no time: the member counts as published when
+/// First Report picked it up, or at the end of its dated day if that is
+/// earlier. With no claim at all, the pick-up time.
+pub fn order_time(published_at: i64, fetched_at: i64) -> i64 {
+    match published_at {
+        0 => fetched_at,
+        p if p % 86_400 == 0 => fetched_at.min(p + BARE_DATE_LATEST_SECS),
+        p => p,
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 pub struct Join {
     pub item_id: u64,
