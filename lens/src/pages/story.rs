@@ -27,13 +27,24 @@ const OUTLET_FIELDS: &[&str] = &[
     "domain_registered",
 ];
 
-/// When an item entered the story as the outlet told it: its published
-/// time, or the pick-up time when the feed gave none.
+/// When an item entered the story, by feed's ordering rule
+/// (docs/algorithms.md §3, `feed::types::order_time`): its published time;
+/// for a bare date (midnight UTC) the pick-up time, or the end of the dated
+/// day in any time zone if that is earlier; with no date, the pick-up time.
 fn when(i: &Item) -> i64 {
-    if i.published_at > 0 {
-        i.published_at
-    } else {
-        i.joined_at.unwrap_or(i.fetched_at)
+    match i.published_at {
+        0 => i.fetched_at,
+        p if p % 86_400 == 0 => i.fetched_at.min(p + 36 * 3600 - 1),
+        p => p,
+    }
+}
+
+/// The feed's own claim about when the item was published, as given.
+fn claimed(i: &Item) -> Option<String> {
+    match i.published_at {
+        0 => None,
+        p if p % 86_400 == 0 => Some(format!("dated {} with no time", crate::render::date(p))),
+        p => Some(format!("published {}", datetime(p))),
     }
 }
 
@@ -422,11 +433,9 @@ pub fn story(input: &Input, c: &Cluster) -> Twins {
             } else {
                 format!("{} after the first outlet", delta(when(first) - t0))
             },
-            if first.published_at > 0 {
-                format!(" · published {}", datetime(first.published_at))
-            } else {
-                String::new()
-            },
+            claimed(first)
+                .map(|s| format!(" · {s}"))
+                .unwrap_or_default(),
             datetime(at)
         );
         let _ = write!(
@@ -667,10 +676,10 @@ pub fn story(input: &Input, c: &Cluster) -> Twins {
         let show_pickup = last_pickup != Some(at);
         last_pickup = Some(at);
         let mut times = Vec::new();
-        if first.published_at > 0 {
-            times.push(format!("published {}", datetime(first.published_at)));
+        if let Some(s) = claimed(first) {
+            times.push(s);
         }
-        if show_pickup || first.published_at == 0 {
+        if show_pickup || when(first) != first.published_at {
             times.push(format!("picked up {}", datetime(at)));
         }
         let _ = writeln!(
@@ -929,6 +938,32 @@ mod tests {
         );
         assert!(t.md.contains("- Weakest join 0.74"));
         assert!(!t.html.contains("Rating"));
+    }
+
+    #[test]
+    fn a_bare_date_is_placed_by_pick_up_after_the_origin() {
+        // Wire's feed gives a date only (midnight UTC) and was picked up
+        // two hours after Gazette published at 10:00.
+        let mut i = fixture_input();
+        let cid = 1001;
+        let (wire, gazette) = (1001u64, 51001u64);
+        let day = 20_324 * 86_400;
+        let w = i.items.get_mut(&wire).unwrap();
+        w.published_at = day;
+        w.fetched_at = day + 12 * 3600;
+        w.joined_at = Some(day + 12 * 3600);
+        let g = i.items.get_mut(&gazette).unwrap();
+        g.published_at = day + 10 * 3600;
+        g.fetched_at = day + 10 * 3600 + 60;
+        g.joined_at = Some(day + 10 * 3600 + 60);
+        let c = i.clusters.get_mut(&cid).unwrap();
+        c.origin_outlet_id = "gazette".into();
+        c.origin_item_id = gazette;
+        let c = i.clusters[&cid].clone();
+        let t = story(&i, &c);
+        assert!(t.html.contains(">+2.0h<"), "{}", t.html);
+        assert!(t.html.contains("with no time · picked up"), "{}", t.html);
+        assert!(t.md.contains("with no time · picked up"), "{}", t.md);
     }
 
     #[test]
