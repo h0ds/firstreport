@@ -330,7 +330,7 @@ pub fn home(input: &Input, window_hours: i64) -> Twins {
     );
     let page_html = html(&Page {
         title: "Stories",
-        description: "Stories forming across news outlets: who published first, who joined when, what was copied. No outlet is rated.",
+        description: "Stories forming across news outlets: who published first, who joined when, what was written.",
         path: "/",
         base_url: &input.base_url,
         wide: true,
