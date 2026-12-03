@@ -74,6 +74,7 @@ pub fn about(input: &Input) -> Twins {
         title: "About",
         description: "What First Report is, what the numbers mean, and where the data comes from.",
         path: "/about/",
+        base_url: &input.base_url,
         wide: false,
         head: "",
         body: &b,

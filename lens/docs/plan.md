@@ -199,7 +199,8 @@ lens check --out <dir>                 every internal link resolves, every page 
 
 `build` is idempotent and writes atomically (new directory, then
 rename), so a half-built site is never served. `--base-url` is only
-for `sitemap.xml` and JSON-LD; pages use relative links.
+for `sitemap.xml`, JSON-LD and the link-preview tags (`og:url`,
+`og:image`); pages use relative links.
 
 ## 8. Design
 

@@ -9,6 +9,8 @@ use crate::input::{Claim, Cluster, Input, Source};
 
 pub const TOKENS_CSS: &str = include_str!("tokens.css");
 pub const LENS_CSS: &str = include_str!("lens.css");
+/// The link-preview image, drawn by `design/card.py`.
+pub const CARD_PNG: &[u8] = include_bytes!("card.png");
 const DAY: i64 = 86_400;
 
 pub fn esc(s: &str) -> String {
@@ -130,6 +132,8 @@ pub struct Page<'a> {
     pub description: &'a str,
     /// Site-relative directory of this page, e.g. `/story/123/`.
     pub path: &'a str,
+    /// `Input::base_url`, which makes the link-preview URLs absolute.
+    pub base_url: &'a str,
     pub wide: bool,
     /// Extra `<head>` content (JSON-LD).
     pub head: &'a str,
@@ -147,6 +151,16 @@ pub fn html(p: &Page) -> String {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · First Report</title>
 <meta name="description" content="{description}">
+<meta property="og:site_name" content="First Report">
+<meta property="og:type" content="{og_type}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{base}{path}">
+<meta property="og:image" content="{base}/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="First Report: who published first, who joined when, what was written.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/tokens.css">
 <link rel="stylesheet" href="/lens.css">
 <link rel="alternate" type="application/json" href="{path}index.json" title="This page as JSON">
@@ -170,6 +184,12 @@ pub fn html(p: &Page) -> String {
         title = esc(p.title),
         description = esc(p.description),
         path = esc(p.path),
+        base = esc(p.base_url.trim_end_matches('/')),
+        og_type = if p.path.starts_with("/story/") {
+            "article"
+        } else {
+            "website"
+        },
         head = p.head,
         wide = if p.wide { " class=\"wide\"" } else { "" },
         status = p.status,
@@ -1533,6 +1553,7 @@ mod tests {
             title: "T",
             description: "D",
             path: "/story/1001/",
+            base_url: "",
             wide: false,
             head: "",
             body: "<p>b</p>",

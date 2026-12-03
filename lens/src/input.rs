@@ -200,6 +200,9 @@ pub struct Input {
     pub icons: BTreeMap<String, std::path::PathBuf>,
     /// Which stories get a page of their own; set by `lens build` flags.
     pub pages: Pages,
+    /// The site's origin from `--base-url`, for sitemap locations and link
+    /// previews; empty leaves them site-relative.
+    pub base_url: String,
 }
 
 /// Which stories get a `/story/<id>/` page (`docs/deploy.md` §4.1). The
@@ -255,6 +258,7 @@ pub fn read(feed_export: &Path, ledger_export: &Path) -> Result<Input, String> {
         export_time,
         icons: BTreeMap::new(),
         pages: Pages::default(),
+        base_url: String::new(),
     };
     if let Ok(entries) = std::fs::read_dir(feed_export.join("icons")) {
         for p in entries.flatten().map(|e| e.path()) {

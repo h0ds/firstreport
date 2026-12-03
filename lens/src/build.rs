@@ -88,12 +88,7 @@ const HEADERS: &str = "\
 ";
 
 /// Returns the number of story and outlet pages written.
-pub fn write_site(
-    input: &Input,
-    out: &Path,
-    window_hours: i64,
-    base_url: &str,
-) -> Result<(usize, usize), String> {
+pub fn write_site(input: &Input, out: &Path, window_hours: i64) -> Result<(usize, usize), String> {
     let tmp: PathBuf = out.with_file_name(format!(
         "{}.building-{}",
         out.file_name().and_then(|n| n.to_str()).unwrap_or("site"),
@@ -123,6 +118,7 @@ pub fn write_site(
     std::fs::write(tmp.join("search.js"), crate::pages::search::SCRIPT)
         .map_err(|e| e.to_string())?;
     std::fs::write(tmp.join("age.js"), crate::render::AGE_JS).map_err(|e| e.to_string())?;
+    std::fs::write(tmp.join("card.png"), crate::render::CARD_PNG).map_err(|e| e.to_string())?;
     write_twins(&tmp, &crate::pages::home::home(input, window_hours))?;
     write_twins(
         &tmp.join("search"),
@@ -199,7 +195,7 @@ pub fn write_site(
     }
     std::fs::write(
         tmp.join("sitemap.xml"),
-        sitemap(&pages, base_url, input.export_time),
+        sitemap(&pages, &input.base_url, input.export_time),
     )
     .map_err(|e| e.to_string())?;
     if out.exists() {
@@ -214,11 +210,39 @@ mod tests {
     use super::*;
     use crate::input::fixture_input;
 
+    /// Link previews (Open Graph, X) need absolute URLs and an image.
+    #[test]
+    fn pages_carry_link_preview_tags() {
+        let mut i = fixture_input();
+        i.base_url = "https://firstreport.example/".into();
+        let out = std::env::temp_dir().join(format!("lens-og-{}", std::process::id()));
+        write_site(&i, &out, 24).unwrap();
+        let story = std::fs::read_to_string(out.join("story/1001/index.html")).unwrap();
+        let title = crate::render::esc(&i.clusters[&1001].primary_title);
+        for tag in [
+            format!("<meta property=\"og:title\" content=\"{title}\">"),
+            "<meta property=\"og:type\" content=\"article\">".into(),
+            "<meta property=\"og:url\" content=\"https://firstreport.example/story/1001/\">".into(),
+            "<meta property=\"og:image\" content=\"https://firstreport.example/card.png\">".into(),
+            "<meta name=\"twitter:card\" content=\"summary_large_image\">".into(),
+        ] {
+            assert!(story.contains(&tag), "story page lacks {tag}");
+        }
+        let home = std::fs::read_to_string(out.join("index.html")).unwrap();
+        assert!(home.contains("<meta property=\"og:type\" content=\"website\">"));
+        assert!(
+            home.contains("<meta property=\"og:url\" content=\"https://firstreport.example/\">")
+        );
+        let png = std::fs::read(out.join("card.png")).unwrap();
+        assert_eq!(&png[..8], b"\x89PNG\r\n\x1a\n");
+        std::fs::remove_dir_all(&out).unwrap();
+    }
+
     #[test]
     fn builds_every_story_with_its_twins() {
         let i = fixture_input();
         let out = std::env::temp_dir().join(format!("lens-site-{}", std::process::id()));
-        let (n, m) = write_site(&i, &out, 24, "https://firstreport.example").unwrap();
+        let (n, m) = write_site(&i, &out, 24).unwrap();
         assert_eq!((n, m), (63, 3), "61 stories and two merge stubs");
         assert!(out.join("story/900/index.html").exists());
         assert!(std::fs::read_to_string(out.join("story/900/index.json"))
@@ -244,7 +268,7 @@ mod tests {
             );
         }
         // a rebuild replaces, never accumulates
-        let again = write_site(&i, &out, 24, "https://firstreport.example").unwrap();
+        let again = write_site(&i, &out, 24).unwrap();
         assert_eq!(again, (n, m));
         let r = crate::check::run(&out).unwrap();
         assert!(r.problems.is_empty(), "{:?}", r.problems);
@@ -282,7 +306,7 @@ mod tests {
             since_days: Some(14),
         };
         let out = std::env::temp_dir().join(format!("lens-bounded-{}", std::process::id()));
-        let (n, _) = write_site(&i, &out, 24, "https://firstreport.example").unwrap();
+        let (n, _) = write_site(&i, &out, 24).unwrap();
         let with_page = i.clusters.values().filter(|c| i.has_page(c)).count();
         let without = i.clusters.values().filter(|c| !i.has_page(c)).count();
         assert!(with_page > 0 && without > 0, "{with_page} {without}");

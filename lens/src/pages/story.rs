@@ -608,6 +608,7 @@ pub fn story(input: &Input, c: &Cluster) -> Twins {
         title: &c.primary_title,
         description: &description,
         path: &path,
+        base_url: &input.base_url,
         wide: false,
         head: &head,
         body: &b,
