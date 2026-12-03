@@ -166,6 +166,7 @@ pub fn outlets_page(input: &Input) -> Twins {
         description:
             "Every news outlet in First Report's pool, with its domains. No outlet is rated.",
         path: "/outlets/",
+        base_url: &input.base_url,
         wide: true,
         head: "",
         body: &b,
@@ -205,6 +206,7 @@ pub fn story_page(input: &Input, window_hours: i64, page: usize) -> Twins {
         title: &title,
         description: "Stories forming across news outlets, ordered by reach. No outlet is rated.",
         path: &path,
+        base_url: &input.base_url,
         wide: true,
         head: "",
         body: &b,
@@ -330,6 +332,7 @@ pub fn home(input: &Input, window_hours: i64) -> Twins {
         title: "Stories",
         description: "Stories forming across news outlets: who published first, who joined when, what was copied. No outlet is rated.",
         path: "/",
+        base_url: &input.base_url,
         wide: true,
         head: &head,
         body: &b,

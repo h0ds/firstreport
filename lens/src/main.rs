@@ -32,7 +32,8 @@ fn run() -> Result<(), String> {
         } => {
             let mut input = input::read(&feed_export, &ledger_export)?;
             input.pages = pages;
-            let (stories, outlets) = build::write_site(&input, &out, window_hours, &base_url)?;
+            input.base_url = base_url;
+            let (stories, outlets) = build::write_site(&input, &out, window_hours)?;
             println!(
                 "built {} story pages and {} outlet pages into {}",
                 stories,

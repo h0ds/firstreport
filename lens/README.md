@@ -31,8 +31,10 @@ them anywhere static.
 
 Every page has `index.json` and `index.md` beside it with the same
 facts in the same order, linked from `<head>`. `/llms.txt`,
-`/robots.txt` and `/sitemap.xml` are written too; `--base-url` makes
-sitemap locations absolute.
+`/robots.txt` and `/sitemap.xml` are written too. Every page carries
+Open Graph and X card tags pointing at `/card.png`, which
+`design/card.py` draws. `--base-url` makes sitemap locations and
+those link-preview URLs absolute, which X and Facebook require.
 
 ## Tests
 

@@ -132,6 +132,7 @@ pub fn search(input: &Input, window_hours: i64) -> Twins {
         title: "Search",
         description: "Find an outlet by name, id or domain, or a story by title.",
         path: "/search/",
+        base_url: &input.base_url,
         wide: true,
         head: "",
         body: &b,

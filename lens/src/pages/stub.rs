@@ -58,6 +58,7 @@ pub fn stub(input: &Input, absorbed: u64, survivor: u64) -> Twins {
         title: &format!("Story {absorbed}, merged"),
         description: &format!("Story {absorbed} was merged into story {survivor}."),
         path: &format!("/story/{absorbed}/"),
+        base_url: &input.base_url,
         wide: false,
         head: &head,
         body: &body,
