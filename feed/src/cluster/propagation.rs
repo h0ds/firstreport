@@ -27,11 +27,11 @@ pub fn timeline(items: &[Item]) -> Vec<Join> {
     joins.into_iter().map(|(_, j)| j).collect()
 }
 
-/// Origin: earliest `published_at`, tie-break earliest `fetched_at`.
+/// Origin: earliest `order_time`, tie-break earliest `fetched_at`.
 pub fn origin(items: &[Item]) -> Option<&Item> {
     items.iter().min_by_key(|i| {
         (
-            i.published_at,
+            i.order_time(),
             i.fetched_at,
             i.cluster_rank.unwrap_or(u32::MAX),
         )
@@ -97,10 +97,10 @@ pub fn syndication(items: &[Item], threshold: u32) -> Vec<SynGroup> {
         .map(|(h, m)| {
             let first = m
                 .iter()
-                .min_by_key(|i| (i.published_at, i.fetched_at))
+                .min_by_key(|i| (i.order_time(), i.fetched_at))
                 .unwrap();
-            let lo = m.iter().map(|i| i.published_at).min().unwrap_or(0);
-            let hi = m.iter().map(|i| i.published_at).max().unwrap_or(0);
+            let lo = m.iter().map(|i| i.order_time()).min().unwrap_or(0);
+            let hi = m.iter().map(|i| i.order_time()).max().unwrap_or(0);
             SynGroup {
                 text_hash: h,
                 item_ids: m.iter().map(|i| i.id).collect(),
@@ -266,5 +266,53 @@ mod tests {
         assert_eq!(g[0].item_ids, vec![1, 2, 3]);
         assert_eq!(g[0].first_outlet_id, "wire");
         assert_eq!(g[0].spread_secs, 60);
+    }
+
+    /// 1 Dec 2026 00:00 UTC: what a feed's bare date `2026-12-01` parses to.
+    const DAY: i64 = 20_788 * 86_400;
+
+    #[test]
+    fn a_claim_with_no_clock_is_ordered_by_pick_up() {
+        // The live case: a bare date picked up at 23:38 against a timed
+        // report published at 23:06.
+        let mut bare = item(1, "bare", DAY, DAY + 85_100, 1, 0);
+        bare.fetched_at = DAY + 85_080;
+        let timed = item(2, "timed", DAY + 83_190, DAY + 83_300, 0, 0);
+        assert_eq!(origin(&[bare.clone(), timed.clone()]).unwrap().id, 2);
+
+        bare.fetched_at = DAY + 83_000;
+        assert_eq!(
+            origin(&[bare, timed.clone()]).unwrap().id,
+            1,
+            "picked up before the timed report was published, a bare date still leads"
+        );
+
+        let mut dateless = item(3, "dateless", 0, DAY + 85_100, 1, 0);
+        dateless.fetched_at = DAY + 85_080;
+        assert_eq!(origin(&[dateless, timed]).unwrap().id, 2);
+    }
+
+    #[test]
+    fn a_bare_date_picked_up_days_later_still_beats_the_next_day() {
+        let mut bare = item(1, "bare", DAY, DAY + 5 * 86_400, 1, 0);
+        bare.fetched_at = DAY + 5 * 86_400;
+        let next_week = item(2, "timed", DAY + 2 * 86_400, DAY + 2 * 86_400, 0, 0);
+        assert_eq!(origin(&[bare.clone(), next_week]).unwrap().id, 1);
+        let same_evening = item(3, "timed", DAY + 20 * 3600, DAY + 20 * 3600, 0, 0);
+        assert_eq!(
+            origin(&[bare, same_evening]).unwrap().id,
+            3,
+            "within its dated day, a bare date can't claim to be earlier"
+        );
+    }
+
+    #[test]
+    fn syndication_orders_a_bare_date_by_pick_up() {
+        let mut bare = item(1, "bare", DAY, DAY + 900, 0, 0b1);
+        bare.fetched_at = DAY + 800;
+        let timed = item(2, "timed", DAY + 300, DAY + 400, 1, 0b1);
+        let g = syndication(&[bare, timed], 3);
+        assert_eq!(g[0].first_outlet_id, "timed");
+        assert_eq!(g[0].spread_secs, 500);
     }
 }

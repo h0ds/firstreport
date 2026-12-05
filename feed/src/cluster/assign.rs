@@ -88,15 +88,6 @@ impl Clusterer {
         self.active.len()
     }
 
-    /// The item's own clock: what the outlet claims, else when we saw it.
-    pub fn item_time(item: &Item) -> i64 {
-        if item.published_at > 0 {
-            item.published_at
-        } else {
-            item.fetched_at
-        }
-    }
-
     fn language_ok(&self, lang: &str) -> bool {
         self.cfg.languages.is_empty() || self.cfg.languages.iter().any(|l| l == lang)
     }
@@ -108,7 +99,7 @@ impl Clusterer {
                 events: vec![],
             };
         }
-        let t = Self::item_time(item);
+        let t = item.order_time();
         let window = self.cfg.window_secs;
 
         // Candidate scan. Ties resolve to the earliest cluster in insertion
