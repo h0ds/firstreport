@@ -173,10 +173,11 @@ pub fn html(p: &Page) -> String {
 <header class="chrome">
   <span class="kg-lockup"><a class="kg-wordmark" href="/">First Report</a></span>
   <nav class="kg-nav" aria-label="Site">{nav}</nav>
+  <a class="kg-asterisk" href="https://asterisk.firstreport.cc/" rel="noopener"><span class="kg-asterisk-mark" aria-hidden="true">*</span>Asterisk<span class="kg-asterisk-tag">community notes for the internet</span></a>
   {status}
 </header>
 {body}
-<footer class="kg-muted">Every number on this page is a count from First Report feed; every label is a source's, with its licence and date. Nothing here rates an outlet. <a href="/search/">Search</a> · <a href="/outlets/">Outlets</a> · <a href="/about/">About</a> · Machine readers: <a href="{path}index.json">JSON</a> · <a href="{path}index.md">Markdown</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://github.com/h0ds/firstreport" rel="noopener">Source on GitHub</a> · <a href="https://asterisk.firstreport.cc/" rel="noopener">Asterisk, notes for Chrome</a></footer>
+<footer class="kg-muted">Every number on this page is a count from First Report feed; every label is a source's, with its licence and date. Nothing here rates an outlet. <a href="/search/">Search</a> · <a href="/outlets/">Outlets</a> · <a href="/about/">About</a> · Machine readers: <a href="{path}index.json">JSON</a> · <a href="{path}index.md">Markdown</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://github.com/h0ds/firstreport" rel="noopener">Source on GitHub</a></footer>
 </main>
 </body>
 </html>

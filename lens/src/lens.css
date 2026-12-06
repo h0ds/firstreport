@@ -13,6 +13,12 @@ header.chrome { align-items: center; justify-content: flex-start; column-gap: va
 .kg-nav a { color: var(--kg-text-secondary); font-weight: 500; padding: var(--kg-s1) 0; border-bottom: 2px solid transparent; }
 .kg-nav a:hover { color: var(--kg-blue); text-decoration: none; }
 .kg-nav a[aria-current] { color: var(--kg-text); border-bottom-color: var(--kg-blue); }
+/* Asterisk, First Report's community-notes extension: one pill after the sections. */
+.kg-asterisk { display: inline-flex; align-items: center; gap: var(--kg-s2); padding: var(--kg-s1) var(--kg-s3); border: 1px solid var(--kg-line); border-radius: var(--kg-radius-input); font-size: var(--kg-fs-small); line-height: var(--kg-lh-small); font-weight: 600; color: var(--kg-text); }
+.kg-asterisk:hover { border-color: var(--kg-blue); color: var(--kg-blue); text-decoration: none; }
+.kg-asterisk-mark { color: var(--kg-blue); font-weight: 700; }
+.kg-asterisk-tag { font-weight: 400; color: var(--kg-text-secondary); }
+.kg-asterisk-tag::before { content: "·"; margin-right: var(--kg-s2); color: var(--kg-text-muted); }
 .kg-updated { margin-left: auto; display: inline-flex; align-items: center; gap: var(--kg-s2); font-size: var(--kg-fs-small); line-height: var(--kg-lh-small); color: var(--kg-text-muted); white-space: nowrap; }
 .kg-updated::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--kg-line-strong); }
 .kg-updated.fresh::before { background: var(--kg-ok); }
