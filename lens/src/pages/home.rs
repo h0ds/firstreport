@@ -235,6 +235,9 @@ pub fn story_page(input: &Input, window_hours: i64, page: usize) -> Twins {
     }
 }
 
+/// How the Asterisk network is growing, filled in by `/asterisk.js`.
+const ASTERISK_STRIP: &str = "<div class=\"kg-asterisk-stats\" data-src=\"https://asterisk.firstreport.cc/stats\" hidden><a href=\"https://asterisk.firstreport.cc/\" rel=\"noopener\"><span class=\"kg-asterisk-mark\" aria-hidden=\"true\">*</span>Asterisk</a><span class=\"figures\"></span><span class=\"spark\" role=\"img\"></span></div><script src=\"/asterisk.js\" defer></script>";
+
 pub fn home(input: &Input, window_hours: i64) -> Twins {
     let now = input.export_time;
     let (recent, single) = ranked(input, window_hours);
@@ -249,6 +252,7 @@ pub fn home(input: &Input, window_hours: i64) -> Twins {
         input.outlets.len(),
         window_label(window_hours)
     );
+    b.push_str(ASTERISK_STRIP);
     if active > 0 {
         b.push_str(card_key());
     }

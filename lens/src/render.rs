@@ -240,6 +240,23 @@ pub fn updated(ts: i64) -> String {
     )
 }
 
+/// `/asterisk.js` fills the front page's Asterisk strip from the public
+/// counts at asterisk.firstreport.cc/stats. The strip stays hidden if the
+/// fetch fails, so the page never shows a broken number.
+pub const ASTERISK_JS: &str = r#"const box = document.querySelector('.kg-asterisk-stats');
+if (box) fetch(box.dataset.src).then((r) => r.ok ? r.json() : Promise.reject(r.status)).then((s) => {
+  const f = (n) => n.toLocaleString('en-US');
+  const w = s.notes_per_week, week = w[w.length - 1], top = Math.max(1, ...w);
+  const figures = box.querySelector('.figures');
+  if (!s.notes) { figures.textContent = 'No notes yet. Add the first one with the Chrome extension.'; box.hidden = false; return; }
+  figures.textContent = f(s.notes) + (s.notes === 1 ? ' note' : ' notes') + ' on ' + f(s.pages) + (s.pages === 1 ? ' page' : ' pages') + ' from ' + f(s.contributors) + (s.contributors === 1 ? ' reader' : ' readers') + (week ? ' · ' + f(week) + ' this week' : '');
+  const spark = box.querySelector('.spark');
+  spark.setAttribute('aria-label', 'Notes per week, last ' + w.length + ' weeks: ' + w.join(', '));
+  for (const n of w) { const bar = document.createElement('span'); bar.style.height = Math.max(8, Math.round(100 * n / top)) + '%'; if (!n) bar.className = 'zero'; spark.append(bar); }
+  box.hidden = false;
+}).catch(() => {});
+"#;
+
 /// The age script `/age.js` (a file, for the Content-Security-Policy).
 pub const AGE_JS: &str = r#"for (const t of document.querySelectorAll('.kg-updated time')) {
   const ms = Date.now() - Date.parse(t.dateTime);

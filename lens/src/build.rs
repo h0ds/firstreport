@@ -76,7 +76,7 @@ fn copy_fonts(site: &Path) -> Result<usize, String> {
 /// keep the host's default, which revalidates, so a rebuild shows at once.
 const HEADERS: &str = "\
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://asterisk.firstreport.cc; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
@@ -118,6 +118,7 @@ pub fn write_site(input: &Input, out: &Path, window_hours: i64) -> Result<(usize
     std::fs::write(tmp.join("search.js"), crate::pages::search::SCRIPT)
         .map_err(|e| e.to_string())?;
     std::fs::write(tmp.join("age.js"), crate::render::AGE_JS).map_err(|e| e.to_string())?;
+    std::fs::write(tmp.join("asterisk.js"), crate::render::ASTERISK_JS).map_err(|e| e.to_string())?;
     std::fs::write(tmp.join("card.png"), crate::render::CARD_PNG).map_err(|e| e.to_string())?;
     write_twins(&tmp, &crate::pages::home::home(input, window_hours))?;
     write_twins(

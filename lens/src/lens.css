@@ -19,6 +19,13 @@ header.chrome { align-items: center; justify-content: flex-start; column-gap: va
 .kg-asterisk-mark { color: var(--kg-blue); font-weight: 700; }
 .kg-asterisk-tag { font-weight: 400; color: var(--kg-text-secondary); }
 .kg-asterisk-tag::before { content: "·"; margin-right: var(--kg-s2); color: var(--kg-text-muted); }
+.kg-asterisk-stats { max-width: var(--kg-measure); display: flex; flex-wrap: wrap; align-items: center; gap: var(--kg-s2) var(--kg-s3); margin: 0 0 var(--kg-s4); padding: var(--kg-s2) var(--kg-s3); background: var(--kg-bg-subtle); border: 1px solid var(--kg-line); border-radius: var(--kg-radius-card); font-size: var(--kg-fs-ui); line-height: var(--kg-lh-ui); color: var(--kg-text-secondary); }
+.kg-asterisk-stats[hidden] { display: none; }
+.kg-asterisk-stats > a { font-weight: 600; color: var(--kg-text); }
+.kg-asterisk-stats .figures { font-variant-numeric: tabular-nums; }
+.kg-asterisk-stats .spark { display: inline-flex; align-items: flex-end; gap: var(--kg-s1); height: var(--kg-lh-ui); margin-left: auto; }
+.kg-asterisk-stats .spark span { width: 6px; background: var(--kg-blue); border-radius: 1px; }
+.kg-asterisk-stats .spark span.zero { background: var(--kg-line-strong); }
 .kg-updated { margin-left: auto; display: inline-flex; align-items: center; gap: var(--kg-s2); font-size: var(--kg-fs-small); line-height: var(--kg-lh-small); color: var(--kg-text-muted); white-space: nowrap; }
 .kg-updated::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--kg-line-strong); }
 .kg-updated.fresh::before { background: var(--kg-ok); }
