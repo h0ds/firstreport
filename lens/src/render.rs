@@ -173,7 +173,7 @@ pub fn html(p: &Page) -> String {
 <header class="chrome">
   <span class="kg-lockup"><a class="kg-wordmark" href="/">First Report</a></span>
   <nav class="kg-nav" aria-label="Site">{nav}</nav>
-  <a class="kg-asterisk" href="https://asterisk.firstreport.cc/" rel="noopener"><span class="kg-asterisk-mark" aria-hidden="true">*</span>Asterisk<span class="kg-asterisk-tag">community notes for the internet</span></a>
+  <a class="kg-asterisk" href="https://asterisk.firstreport.cc/" rel="noopener"><span class="kg-asterisk-mark" aria-hidden="true">*</span>Asterisk<span class="kg-asterisk-tag">social annotation layer for the internet</span></a>
   {status}
 </header>
 {body}
