@@ -248,7 +248,15 @@ if (box) fetch(box.dataset.src).then((r) => r.ok ? r.json() : Promise.reject(r.s
   const f = (n) => n.toLocaleString('en-US');
   const w = s.notes_per_week, week = w[w.length - 1], top = Math.max(1, ...w);
   const figures = box.querySelector('.figures');
-  if (!s.notes) { figures.textContent = 'No notes yet. Add the first one with the Chrome extension.'; box.hidden = false; return; }
+  if (!s.notes) {
+    const store = document.createElement('a');
+    store.href = 'https://chromewebstore.google.com/detail/njpnflejohgbcilcbjfjegpkkacndpnf';
+    store.rel = 'noopener';
+    store.textContent = 'the Chrome extension';
+    figures.append('No notes yet. Add the first one with ', store, '.');
+    box.hidden = false;
+    return;
+  }
   figures.textContent = f(s.notes) + (s.notes === 1 ? ' note' : ' notes') + ' on ' + f(s.pages) + (s.pages === 1 ? ' page' : ' pages') + ' from ' + f(s.contributors) + (s.contributors === 1 ? ' reader' : ' readers') + (week ? ' · ' + f(week) + ' this week' : '');
   const spark = box.querySelector('.spark');
   spark.setAttribute('aria-label', 'Notes per week, last ' + w.length + ' weeks: ' + w.join(', '));

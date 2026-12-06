@@ -120,7 +120,7 @@ window on a public site without the daily job running.
   - `/fonts/*` and `/icons/*`: `Cache-Control: public, max-age=31536000, immutable`, with a content hash in the file name so a change gets a new name.
   - `/tokens.css` and `/lens.css`: hashed names too, and the same rule.
   - HTML, JSON and Markdown: leave Cloudflare's default (revalidate every time with an ETag). A rebuild shows up at once, and an unchanged page costs a 304 and no bytes.
-  - Security headers on every response: a `Content-Security-Policy` allowing only the site's own origin, `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`.
+  - Security headers on every response: a `Content-Security-Policy` allowing only the site's own origin (plus `connect-src` to `https://asterisk.firstreport.cc`, where the front page reads Asterisk's counts), `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`.
 - **Preload** Inter and Instrument Serif regular, so the first paint uses the right fonts.
 
 ### 4.3 No localhost in public pages
@@ -142,7 +142,8 @@ text instead of a link. Also make `lens check` fail on any link to
 `firstreport-*`; the daily job does not yet ship old snapshots to R2 or open
 the ledger-refresh pull request. `lens` writes `_headers` with the
 font and icon cache rules, a Content-Security-Policy that allows only
-the site's own files, and two more security headers; the search script
+the site's own files (and requests to asterisk.firstreport.cc for the
+front page's Asterisk counts), and two more security headers; the search script
 is a file of its own so the policy can forbid inline scripts. Hashed
 CSS names and font preloads are not done. None of `deploy/` has run against a real server or Cloudflare
 account: see `deploy/README.md`.)*
