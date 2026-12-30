@@ -4,7 +4,7 @@
 
 fonts-dir defaults to FIRSTREPORT_FONTS, else design/fonts/ (fetch.sh).
 Needs Pillow. Colours and faces follow DESIGN.md: white ground, the
-wordmark in Instrument Serif Italic, text in Inter.
+wordmark in Source Serif 4 Bold, text in Inter.
 """
 
 import os
@@ -28,7 +28,8 @@ def main() -> None:
         sys.argv[1] if len(sys.argv) > 1
         else os.environ.get("FIRSTREPORT_FONTS", ROOT / "design" / "fonts")
     )
-    serif = ImageFont.truetype(str(fonts / "InstrumentSerif-Italic.woff2"), 152)
+    serif = ImageFont.truetype(str(fonts / "SourceSerif4-Display.woff2"), 136)
+    serif.set_variation_by_axes([700])
     sans = ImageFont.truetype(str(fonts / "Inter-Variable.woff2"), 40)
     small = ImageFont.truetype(str(fonts / "Inter-Variable.woff2"), 28)
 

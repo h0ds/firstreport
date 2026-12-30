@@ -19,7 +19,8 @@ trap 'rm -rf "$TMP"' EXIT
 UNICODES="U+0000-00FF,U+0100-024F,U+2000-206F,U+2190-2193,U+2212,U+20AC,U+2122"
 
 # Ubuntu's python3-fonttools has the module but not the pyftsubset command.
-if command -v pyftsubset >/dev/null; then PYFTSUBSET=pyftsubset; else PYFTSUBSET="python3 -m fontTools.subset"; fi
+: "${PYTHON:=python3}"
+if command -v pyftsubset >/dev/null; then PYFTSUBSET=pyftsubset; else PYFTSUBSET="$PYTHON -m fontTools.subset"; fi
 
 subset() { # <in.ttf> <out.woff2> <features>
   $PYFTSUBSET "$1" --unicodes="$UNICODES" --layout-features="$3" \
@@ -32,14 +33,14 @@ fetch() { # <url> <out>
 }
 
 echo "downloading from google/fonts@$REV"
-fetch "$BASE/instrumentserif/InstrumentSerif-Regular.ttf" "$TMP/is-r.ttf"
-fetch "$BASE/instrumentserif/InstrumentSerif-Italic.ttf" "$TMP/is-i.ttf"
+fetch "$BASE/sourceserif4/SourceSerif4%5Bopsz,wght%5D.ttf" "$TMP/ss4.ttf"
 fetch "$BASE/inter/Inter%5Bopsz,wght%5D.ttf" "$TMP/inter.ttf"
 fetch "$BASE/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf" "$TMP/jbm.ttf"
 
 echo "subsetting"
-subset "$TMP/is-r.ttf"  "$HERE/InstrumentSerif-Regular.woff2" "kern,liga"
-subset "$TMP/is-i.ttf"  "$HERE/InstrumentSerif-Italic.woff2"  "kern,liga"
+# Headings only: pin the optical size to display and keep weights 500-700.
+$PYTHON -m fontTools.varLib.instancer "$TMP/ss4.ttf" opsz=40 wght=500:700 -q -o "$TMP/ss4-display.ttf"
+subset "$TMP/ss4-display.ttf" "$HERE/SourceSerif4-Display.woff2" "kern,liga"
 subset "$TMP/inter.ttf" "$HERE/Inter-Variable.woff2"          "kern,liga,calt,tnum,cv11,ss01"
 subset "$TMP/jbm.ttf"   "$HERE/JetBrainsMono-Variable.woff2"  "kern,zero"
 

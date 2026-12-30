@@ -9,12 +9,12 @@ sh design/fonts/fetch.sh
 ```
 
 which downloads from a pinned google/fonts commit, subsets and writes all
-four files (about 164 KB together; budget 200 KB). `lens build` copies them
+three files (about 167 KB together; budget 200 KB). `lens build` copies them
 into the site's `fonts/`; set `FIRSTREPORT_FONTS` to use another directory.
 
 | Family | Files | Source |
 |---|---|---|
-| Instrument Serif | `InstrumentSerif-Regular.woff2`, `InstrumentSerif-Italic.woff2` | github.com/Instrument/instrument-serif (OFL) |
+| Source Serif 4 | `SourceSerif4-Display.woff2` (opsz 40, weights 500–700) | github.com/adobe-fonts/source-serif (OFL) |
 | Inter | `Inter-Variable.woff2` | github.com/rsms/inter (OFL) |
 | JetBrains Mono | `JetBrainsMono-Variable.woff2` | github.com/JetBrains/JetBrainsMono (OFL) |
 

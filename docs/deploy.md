@@ -121,7 +121,7 @@ window on a public site without the daily job running.
   - `/tokens.css` and `/lens.css`: hashed names too, and the same rule.
   - HTML, JSON and Markdown: leave Cloudflare's default (revalidate every time with an ETag). A rebuild shows up at once, and an unchanged page costs a 304 and no bytes.
   - Security headers on every response: a `Content-Security-Policy` allowing only the site's own origin (plus `connect-src` to `https://asterisk.firstreport.cc`, where the front page reads Asterisk's counts), `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`.
-- **Preload** Inter and Instrument Serif regular, so the first paint uses the right fonts.
+- **Preload** Inter and Source Serif 4, so the first paint uses the right fonts.
 
 ### 4.3 No localhost in public pages
 

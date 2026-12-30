@@ -221,17 +221,17 @@ a weekly schedule; it re-imports only sources that are due.
 
 ## 6. Fonts
 
-`design/fonts/fetch.sh` downloads the three families (Instrument
-Serif, Inter, JetBrains Mono, all OFL) from a pinned google/fonts
-commit, subsets them and writes the four `.woff2` files into
-`design/fonts/` (gitignored), about 164 KB together:
+`design/fonts/fetch.sh` downloads the three families (Source
+Serif 4, Inter, JetBrains Mono, all OFL) from a pinned google/fonts
+commit, subsets them and writes the three `.woff2` files into
+`design/fonts/` (gitignored), about 167 KB together:
 
 ```
 pip install fonttools brotli
 sh design/fonts/fetch.sh
 ```
 
-Then open `design/preview.html` and confirm Instrument Serif renders
+Then open `design/preview.html` and confirm Source Serif 4 renders
 the wordmark; without the files the serif falls back to the system
 serif.
 

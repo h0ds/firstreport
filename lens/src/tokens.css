@@ -31,7 +31,7 @@
   --kg-err:  #DC2626;
 
   /* type */
-  --kg-font-serif: "Instrument Serif", "Iowan Old Style", "Times New Roman", serif;
+  --kg-font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   --kg-font-sans:  Inter, -apple-system, "Segoe UI", system-ui, sans-serif;
   --kg-font-mono:  "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
 
@@ -80,14 +80,9 @@
 /* Fonts: self-hosted, subset, swap. Files live in design/fonts/ (gitignored;
    see design/fonts/README.md). Tools that embed tokens.css adjust the paths. */
 @font-face {
-  font-family: "Instrument Serif";
-  src: url("fonts/InstrumentSerif-Regular.woff2") format("woff2");
-  font-weight: 400; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "Instrument Serif";
-  src: url("fonts/InstrumentSerif-Italic.woff2") format("woff2");
-  font-weight: 400; font-style: italic; font-display: swap;
+  font-family: "Source Serif 4";
+  src: url("fonts/SourceSerif4-Display.woff2") format("woff2");
+  font-weight: 500 700; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: "Inter";
@@ -112,13 +107,13 @@ body {
 }
 h1, h2 {
   font-family: var(--kg-font-serif);
-  font-weight: 400;
+  font-weight: 600;
   margin: 0;
 }
 h1 { font-size: var(--kg-fs-h1); line-height: var(--kg-lh-h1); letter-spacing: -0.02em; }
 h2 { font-size: var(--kg-fs-h2); line-height: var(--kg-lh-h2); letter-spacing: -0.01em; }
 h3 { font-size: var(--kg-fs-h3); line-height: var(--kg-lh-h3); font-weight: 600; letter-spacing: -0.01em; margin: 0; }
-.kg-display { font-family: var(--kg-font-serif); font-size: var(--kg-fs-display); line-height: var(--kg-lh-display); letter-spacing: -0.02em; font-weight: 400; }
+.kg-display { font-family: var(--kg-font-serif); font-size: var(--kg-fs-display); line-height: var(--kg-lh-display); letter-spacing: -0.02em; font-weight: 600; }
 code, pre, .kg-mono {
   font-family: var(--kg-font-mono);
   font-size: var(--kg-fs-ui);
@@ -163,8 +158,8 @@ hr { border: 0; border-top: 1px solid var(--kg-line); margin: var(--kg-s6) 0; }
 /* wordmark and lockup */
 .kg-wordmark {
   font-family: var(--kg-font-serif);
-  font-style: italic;
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--kg-text);
 }
 .kg-wordmark .kanji {
@@ -254,7 +249,7 @@ hr { border: 0; border-top: 1px solid var(--kg-line); margin: var(--kg-s6) 0; }
 }
 
 /* count chip (§5): the one number that ranks a row, as a highlight. */
-.kg-count { display: inline-block; padding: 0 var(--kg-s2); border-radius: var(--kg-radius-input); background: var(--kg-blue-soft); color: var(--kg-blue-ink); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kg-count { color: var(--kg-text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* outlet badge (§10): the outlet's own icon, then its name. No box; the
    icon carries the outlet's colours, First Report adds none. */
@@ -396,9 +391,10 @@ hr { border: 0; border-top: 1px solid var(--kg-line); margin: var(--kg-s6) 0; }
   .kg-display { font-size: var(--kg-fs-h1); line-height: var(--kg-lh-h1); }
 }
 
-/* designations (§5): named sources' words beside an outlet's name.
-   State: outlined grey. Sanctioned / Deprecated: solid near-black.
+/* designations (§5): named sources' words beside an outlet's name, as
+   plain words with a dotted underline; the source shows on hover.
+   State: grey. Sanctioned / Deprecated: near-black and bold.
    Never red or a status colour: those mean lean and system state. */
-.kg-flag { font-family: var(--kg-font-mono); font-size: var(--kg-fs-small); line-height: var(--kg-lh-small); text-transform: uppercase; letter-spacing: 0.04em; text-decoration: none; padding: 0 var(--kg-s1); border: 1px solid var(--kg-line-strong); border-radius: var(--kg-radius-input); color: var(--kg-text-secondary); cursor: help; white-space: nowrap; }
-.kg-flag.warn { background: var(--kg-text); border-color: var(--kg-text); color: var(--kg-bg); }
+.kg-flag { font-size: var(--kg-fs-small); line-height: var(--kg-lh-small); font-weight: 500; color: var(--kg-text-secondary); text-decoration: underline dotted var(--kg-line-strong); text-underline-offset: 3px; cursor: help; white-space: nowrap; }
+.kg-flag.warn { color: var(--kg-text); font-weight: 700; text-decoration-color: var(--kg-text-muted); }
 .kg-flags { display: flex; gap: var(--kg-s2); margin: 0 0 var(--kg-s2); }

@@ -65,9 +65,9 @@ Left-right placement is drawn red for left and blue for right, as news compariso
 
 - **Outlets themselves are never coloured.** The lean colours appear only on the audience strip's track and dots (Robertson et al.), where a named source's number puts them.
 - **Designations** beside an outlet's name, each a named source's words, the source on hover:
-  - **State** (outlined grey): State Media Monitor files the outlet, or the group running it, as State-Controlled (SC) or Captured Public (CaPu). Its independent public categories (IP, ISF, ISM, ISFM: BBC, NHK, ABC, CBC, France 24) carry no tag; they show only on the outlet page.
-  - **Sanctioned** or **Deprecated** (solid near-black), one at most: the EU suspended its broadcasting as propaganda (Regulation 833/2014 as amended), or Wikipedia's perennial sources list deprecates it. Sanctioned wins when both apply.
-  - Never red or a status colour; the words carry it.
+  - **State** (grey words): State Media Monitor files the outlet, or the group running it, as State-Controlled (SC) or Captured Public (CaPu). Its independent public categories (IP, ISF, ISM, ISFM: BBC, NHK, ABC, CBC, France 24) carry no tag; they show only on the outlet page.
+  - **Sanctioned** or **Deprecated** (bold near-black words), one at most: the EU suspended its broadcasting as propaganda (Regulation 833/2014 as amended), or Wikipedia's perennial sources list deprecates it. Sanctioned wins when both apply.
+  - Never red or a status colour; the words carry it. Sentence case in Inter at `small`, with a dotted underline for the hover source: no box, fill, caps or mono.
 
 ### Dark mode
 
@@ -79,16 +79,16 @@ Deferred. The white background is part of the identity for v1. When added: `--kg
 
 Three families, all open source (SIL OFL), all self-hosted. All available on Google Fonts for prototyping.
 
-### Display / wordmark — **Instrument Serif**
+### Display / wordmark — **Source Serif 4**
 
-High-contrast, slightly condensed, sharp terminals. Reads as editorial and contemporary rather than bookish. Excellent at large sizes; the italic is especially good and is the wordmark's default style.
+A text serif with a newspaper build: sturdy, open, normal width. Used for headings only, at the display optical size (opsz 40) and weights 500–700, which keeps the file at about 36 KB. Replaced Instrument Serif, whose condensed italic had become the stock look of generated "editorial" sites.
 
-- Wordmark: `First Report` set in Instrument Serif **Italic**, tracking −0.01em, `--kg-text`. No mark beside it.
-- Page titles and H1: Instrument Serif Regular, 40–56px, line-height 1.05, tracking −0.02em.
-- H2: Instrument Serif Regular, 28–32px, line-height 1.15.
-- Never below 24px. It is a display face; at small sizes it loses its edge.
+- Wordmark: `First Report` in Source Serif 4 **700**, upright, tracking −0.02em, `--kg-text`. No mark beside it.
+- Page titles and H1: Source Serif 4 600, 40–56px, line-height 1.05, tracking −0.02em.
+- H2: Source Serif 4 600, 28–32px, line-height 1.15.
+- Never below 24px. Body text and everything small stays Inter.
 
-Fallback: `Instrument Serif, "Iowan Old Style", "Times New Roman", serif`.
+Fallback: `"Source Serif 4", Georgia, "Times New Roman", serif`.
 
 Alternates considered: Fraunces (more personality, too warm), Newsreader (better for long text, less distinctive as a wordmark), Cormorant (too delicate at UI weights).
 
@@ -116,7 +116,7 @@ Fallback: `"JetBrains Mono", "SF Mono", Menlo, Consolas, monospace`.
 
 ### Japanese
 
-For Japanese UI (headlines from Japanese outlets): **Noto Serif JP** paired with Instrument Serif, **Noto Sans JP** paired with Inter. Load the JP families only on pages that need them; they are large.
+For Japanese UI (headlines from Japanese outlets): **Noto Serif JP** paired with Source Serif 4, **Noto Sans JP** paired with Inter. Load the JP families only on pages that need them; they are large.
 
 ### Type scale
 
@@ -134,9 +134,9 @@ write a unitless ratio.
 | `body` | 15 / 24 | Inter 400 | 0 | Running text, list rows, story-list titles |
 | `body-lg` | 17 / 24 | Inter 600 | −0.005em | Cluster card title, claim value |
 | `h3` | 20 / 28 | Inter 600 | −0.01em | Section heads below H2, outlet names on a story |
-| `h2` | 28 / 32 | Instrument Serif 400 | −0.01em | Section heads |
-| `h1` | 40 / 44 | Instrument Serif 400 | −0.02em | Page title, one per page |
-| `display` | 56 / 60 | Instrument Serif 400 | −0.02em | Home masthead only |
+| `h2` | 28 / 32 | Source Serif 4 600 | −0.01em | Section heads |
+| `h1` | 40 / 44 | Source Serif 4 600 | −0.02em | Page title, one per page |
+| `display` | 56 / 60 | Source Serif 4 600 | −0.02em | Home masthead only |
 
 Rules:
 - **One H1 per page.** The page title, in the serif. Story pages use the
@@ -248,15 +248,15 @@ step since it was first seen. Spec:
 - **Accessibility** `role="img"` with an `aria-label` giving every value ("Outlets carrying the story, two-hour steps: 1, 1, 3, 5 …"). No fact lives only in the line (§11).
 - **A line that never moves** after its first bucket (one outlet, or every outlet within two hours) is not drawn, and no bare count stands in for it: the card's count chip already gives the number. The feed debug page, which has no count chip, still draws the baseline and end dot.
 
-**Count chip**
-- The one number that ranks a row (outlets on a story card, outlets joined in six hours on "spreading now") sits in a chip: `--kg-blue-soft` fill, `--kg-blue-ink` text, weight 600, tabular, radius 4, `0 s2` padding. This is the "key data highlight" use of the accent (§2).
-- At most one chip per row, and only for counts, never for a label, a rating or an outlet. Everything else in the row stays muted.
+**Count**
+- The one number that ranks a row (outlets on a story card, outlets joined in six hours on "spreading now") is set in `--kg-text` at weight 600, tabular, with no fill or border. The weight against the muted row is the highlight.
+- At most one per row, and only for counts, never for a label, a rating or an outlet. Everything else in the row stays muted.
 
 **Panel**
 - A section that is a different view of the same list (lens's "spreading now") sits on `--kg-bg-subtle` with a 1px `--kg-line` border and radius 6, so the eye separates it from the main list without a second colour.
 
 **Pager**
-- **Header.** The wordmark, then the four sections (Stories, Outlets, Search, About) at `ui` 500 in `--kg-text-secondary`, the current one in `--kg-text` with a 2px `--kg-blue` underline like a pager tab. The data stamp sits at the right: a 6px dot and "Updated" at `small` muted, then the export time as a `<time>` ("30 Sep 2026, 00:58 UTC", full timestamp on hover). `/age.js`, a file because the Content-Security-Policy allows no inline script, rewrites it as an age ("52 min ago", "3 h ago", "52 days ago") and colours the dot `--kg-ok` within a day, `--kg-warn` (with the age in `--kg-warn`) after. Without the script the date stays and the dot is grey. On phones the stamp wraps to its own line.
+- **Header.** The wordmark, then the four sections (Stories, Outlets, Search, About) at `ui` 500 in `--kg-text-secondary`, the current one in `--kg-text` with a 2px `--kg-blue` underline like a pager tab. The data stamp sits at the right: "Updated" at `small` muted, then the export time as a `<time>` ("30 Sep 2026, 00:58 UTC", full timestamp on hover). `/age.js`, a file because the Content-Security-Policy allows no inline script, rewrites it as an age ("52 min ago", "3 h ago", "52 days ago") and sets the age in `--kg-warn` after a day. Without the script the date stays. No dot: the words say it. On phones the stamp wraps to its own line.
 - Long lists are paged, 50 to a page. The pager sits once, below the list; the heading line above it already says which page this is and how many stories there are, so the list starts straight away. The story card's pictures (sparkline, lean dots) are explained once in a collapsed *How to read a card* note under the heading line, `small` muted, not as a legend above the first card. "← Newer" and "Older →" are plain action links at weight 500 (greyed at the ends, never hidden, so the layout does not jump). Page numbers are JetBrains Mono between them: first, last, and two either side of the current one, which is `--kg-text` 600 with a 2px `--kg-blue` underline like a tab. No boxes or filled buttons.
 - Below the row, a 2px hairline rail across the list's width with a `--kg-blue` segment at this page's position and length, and "51–100 of 2,219" beside it: where you are in the whole list, in a glance and in words.
 - The machine-readable twin of page 1 keeps the whole list.
@@ -309,7 +309,7 @@ step since it was first seen. Spec:
 
 ## 6. Wordmark & mark
 
-- Wordmark: `First Report` in Instrument Serif Italic, `--kg-text`. Minimum height 20px.
+- Wordmark: `First Report` in Source Serif 4 700, `--kg-text`. Minimum height 20px.
 - Mark (for favicon, avatars): a hairline circle, 1.5px `--kg-text`, bisected by a single vertical line offset 10% left of centre — a mirror's edge, in profile. Blue variant for active/selected contexts. Keep it geometric; no reflections, no gradients, no eyes.
 - Clear space: the cap height of the wordmark on all sides.
 - Sub-tool lockups: `First Report` in serif, then a thin vertical rule, then the tool name in Inter 500 lowercase: **First Report** │ feed.
@@ -380,6 +380,6 @@ Agents and bots are first-class readers, not scrapers to tolerate. Disinformatio
 ## 12. Implementation notes
 
 - Tokens live in one `tokens.css` shared across tools; each tool copies it, no shared runtime dependency (project rule: bespoke, no framework).
-- Fonts: `design/fonts/fetch.sh` downloads variable Inter, static Instrument Serif (Regular + Italic) and variable JetBrains Mono from a pinned google/fonts commit, subsets them to Latin + Latin Extended with `pyftsubset`, and writes `woff2` (about 164 KB together, under the 200 KB budget). `lens build` copies them into the site's `fonts/`. Noto JP loaded on demand.
+- Fonts: `design/fonts/fetch.sh` downloads variable Inter, Source Serif 4 (pinned to opsz 40, weights 500–700 with `fontTools.varLib.instancer`) and variable JetBrains Mono from a pinned google/fonts commit, subsets them to Latin + Latin Extended with `pyftsubset`, and writes `woff2` (about 167 KB together, under the 200 KB budget). `lens build` copies them into the site's `fonts/`. Noto JP loaded on demand.
 - Conformance: `lens` has a test that its copy of `tokens.css` is byte-identical to this directory's, and one that its stylesheets use only scale sizes and spacing tokens. The other surfaces follow the same rules by hand.
 - The `#2563EB` blue coincides with a well-known utility framework's `blue-600`. That's fine — it's a good blue — but no tool in the project uses that framework; tokens are hand-written.
