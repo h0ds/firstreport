@@ -116,7 +116,12 @@ main .kg-tag { max-width: 100%; white-space: normal; }
 .panel .stories li:first-child { border-top: 0; }
 /* Spreading now: headline, then the chip and first outlet on the next line */
 .stories li.spread { flex-direction: column; align-items: flex-start; gap: var(--kg-s1); }
-.stories li.spread .n { margin-left: 0; display: inline-flex; align-items: center; gap: var(--kg-s2); white-space: normal; }
+.stories li.spread .n { margin-left: 0; display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--kg-s1) var(--kg-s2); white-space: normal; max-width: 100%; }
+.stories li.spread > * { max-width: 100%; }
+/* Designation tags drop to the next line instead of leaving the panel;
+   each tag and the outlet's name stay whole. */
+.stories li.spread .kg-outlet { flex-wrap: wrap; row-gap: var(--kg-s1); white-space: normal; }
+.stories li.spread .kg-outlet > * { white-space: nowrap; }
 
 /* Story list pager (design §5): arrowed text steps, mono page numbers with
    the current one underlined like a tab, and a rail showing where this page
