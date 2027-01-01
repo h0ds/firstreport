@@ -253,7 +253,9 @@ pub fn updated(ts: i64) -> String {
 fn visitors_note(json: &str) -> Option<String> {
     let v: serde_json::Value = serde_json::from_str(json).ok()?;
     let day = v["date"].as_str()?;
-    let n = usize::try_from(v["visitors"].as_u64()?).ok()?;
+    let n = usize::try_from(v["visitors"].as_u64()?)
+        .ok()
+        .filter(|&n| n > 0)?;
     let countries: Vec<String> = v["countries"]
         .as_array()
         .into_iter()
@@ -1401,6 +1403,7 @@ mod tests {
         assert!(n.contains("on 2026-12-31 (UTC): US 800, GB 1,100"), "{n}");
         assert!(visitors_note(r#"{"date":"2026-12-31"}"#).is_none());
         assert!(visitors_note("not json").is_none());
+        assert!(visitors_note(r#"{"date":"2026-12-31","visitors":0}"#).is_none());
     }
 
     #[test]
