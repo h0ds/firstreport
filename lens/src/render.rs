@@ -167,7 +167,7 @@ pub fn html(p: &Page) -> String {
 <link rel="alternate" type="text/markdown" href="{path}index.md" title="This page as Markdown">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="How to read this site">
 <script src="/age.js" defer></script>
-{beacon}{head}</head>
+{head}</head>
 <body>
 <main{wide}>
 <header class="chrome">
@@ -192,7 +192,6 @@ pub fn html(p: &Page) -> String {
             "website"
         },
         head = p.head,
-        beacon = beacon(),
         wide = if p.wide { " class=\"wide\"" } else { "" },
         status = p.status,
         body = p.body,
@@ -247,18 +246,6 @@ pub fn updated(ts: i64) -> String {
         &date(ts)[..4],
         hhmm(ts)
     )
-}
-
-/// Cloudflare Web Analytics' cookieless beacon, when
-/// `FIRSTREPORT_WEB_ANALYTICS_TOKEN` is set (the token is public).
-fn beacon() -> String {
-    match std::env::var("FIRSTREPORT_WEB_ANALYTICS_TOKEN") {
-        Ok(t) if !t.is_empty() => format!(
-            "<script defer src=\"https://static.cloudflareinsights.com/beacon.min.js\" data-cf-beacon='{{\"token\": \"{}\"}}'></script>\n",
-            esc(&t)
-        ),
-        _ => String::new(),
-    }
 }
 
 /// `{"date":"2026-12-31","visitors":1240,"countries":[["US",800]]}` as the
