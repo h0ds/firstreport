@@ -21,6 +21,9 @@ if [ -z "$built" ] || ! git diff --quiet "$built" "$head" -- Cargo.toml Cargo.lo
   echo "$head" > "$built_file"
 fi
 
+deploy/bin/visitors.sh || echo "visitor count failed; keeping the last one" >&2
+export FIRSTREPORT_VISITORS="$FIRSTREPORT_HOME/site-build/visitors.json"
+
 ./target/release/firstreport site \
   --base-url "$FIRSTREPORT_BASE_URL" \
   --multi-outlet-pages \

@@ -215,7 +215,7 @@ account: see `deploy/README.md`.)*
 - [ ] §4.1–4.3 done; `lens check` passes, including the new localhost check.
 - [ ] Lighthouse on the front page and a story page: performance ≥ 95, accessibility ≥ 95.
 - [ ] `/about/` names every source with its licence. Robertson et al. is CC0; State Media Monitor is CC BY 4.0; Wikipedia is CC BY-SA (attribution is already on every claim).
-- [ ] No cookies and no third-party requests. Optional: Cloudflare Web Analytics, which is cookieless and free.
+- [x] No cookies. One third-party request: Cloudflare Web Analytics' cookieless beacon, only when `FIRSTREPORT_WEB_ANALYTICS_TOKEN` is set.
 - [ ] A contact address for outlets and readers, for corrections and opt-outs (`config/opt-out.toml` is already honoured).
 - [ ] `robots.txt`, `sitemap.xml` and `llms.txt` point at the real domain (`lens build --base-url https://<domain>`).
 - [ ] Decide whether the repository is public. The site's "open-source" claim assumes it is.

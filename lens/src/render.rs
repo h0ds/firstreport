@@ -167,7 +167,7 @@ pub fn html(p: &Page) -> String {
 <link rel="alternate" type="text/markdown" href="{path}index.md" title="This page as Markdown">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="How to read this site">
 <script src="/age.js" defer></script>
-{head}</head>
+{beacon}{head}</head>
 <body>
 <main{wide}>
 <header class="chrome">
@@ -192,6 +192,7 @@ pub fn html(p: &Page) -> String {
             "website"
         },
         head = p.head,
+        beacon = beacon(),
         wide = if p.wide { " class=\"wide\"" } else { "" },
         status = p.status,
         body = p.body,
@@ -226,18 +227,69 @@ fn nav(path: &str) -> String {
 }
 
 /// The header's data stamp: when the export was taken, as a `<time>`.
-/// `/age.js` rewrites it as an age ("52 days ago") and colours the dot,
-/// amber once the data is more than a day old; without the script the
-/// date stays (design §5, header).
+/// `/age.js` rewrites it as an age ("52 days ago"), amber once the data
+/// is more than a day old; without the script the date stays (design §5,
+/// header). Yesterday's visitors follow when `FIRSTREPORT_VISITORS` names
+/// the file `deploy/bin/visitors.sh` writes.
 pub fn updated(ts: i64) -> String {
+    static VISITORS: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    let visitors = VISITORS.get_or_init(|| {
+        std::env::var_os("FIRSTREPORT_VISITORS")
+            .and_then(|p| std::fs::read_to_string(p).ok())
+            .and_then(|j| visitors_note(&j))
+            .unwrap_or_default()
+    });
     format!(
-        "<span class=\"kg-updated\">Updated <time datetime=\"{}\" title=\"{}\">{} {}, {} UTC</time></span>",
+        "<span class=\"kg-updated\">Updated <time datetime=\"{}\" title=\"{}\">{} {}, {} UTC</time>{visitors}</span>",
         iso(ts),
         esc(&datetime(ts)),
         day_month(ts, ts),
         &date(ts)[..4],
         hhmm(ts)
     )
+}
+
+/// Cloudflare Web Analytics' cookieless beacon, when
+/// `FIRSTREPORT_WEB_ANALYTICS_TOKEN` is set (the token is public).
+fn beacon() -> String {
+    match std::env::var("FIRSTREPORT_WEB_ANALYTICS_TOKEN") {
+        Ok(t) if !t.is_empty() => format!(
+            "<script defer src=\"https://static.cloudflareinsights.com/beacon.min.js\" data-cf-beacon='{{\"token\": \"{}\"}}'></script>\n",
+            esc(&t)
+        ),
+        _ => String::new(),
+    }
+}
+
+/// `{"date":"2026-12-31","visitors":1240,"countries":[["US",800]]}` as the
+/// stamp's visitor count, the top countries on hover.
+fn visitors_note(json: &str) -> Option<String> {
+    let v: serde_json::Value = serde_json::from_str(json).ok()?;
+    let day = v["date"].as_str()?;
+    let n = usize::try_from(v["visitors"].as_u64()?).ok()?;
+    let countries: Vec<String> = v["countries"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|c| {
+            Some(format!(
+                "{} {}",
+                c[0].as_str()?,
+                thousands(usize::try_from(c[1].as_u64()?).ok()?)
+            ))
+        })
+        .collect();
+    let top = if countries.is_empty() {
+        String::new()
+    } else {
+        format!(": {}", countries.join(", "))
+    };
+    Some(format!(
+        "<span class=\"sep\">·</span><span title=\"Visits Cloudflare Web Analytics counted on {} (UTC){}\">{} visitors yesterday</span>",
+        esc(day),
+        esc(&top),
+        thousands(n)
+    ))
 }
 
 /// `/asterisk.js` fills the front page's Asterisk strip from the public
@@ -1352,6 +1404,18 @@ pub fn is_local(url: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn visitors_note_reads_the_daily_file() {
+        let n = visitors_note(
+            r#"{"date":"2026-12-31","visitors":1240,"countries":[["US",800],["GB",1100]]}"#,
+        )
+        .unwrap();
+        assert!(n.contains(">1,240 visitors yesterday<"), "{n}");
+        assert!(n.contains("on 2026-12-31 (UTC): US 800, GB 1,100"), "{n}");
+        assert!(visitors_note(r#"{"date":"2026-12-31"}"#).is_none());
+        assert!(visitors_note("not json").is_none());
+    }
+
     #[test]
     fn loopback_references_are_local() {
         assert!(is_local("http://127.0.0.1:8080/v1/feeds"));
